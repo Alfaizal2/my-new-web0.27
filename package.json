@@ -1,0 +1,17 @@
+{
+  "name": "screen-mirror",
+  "version": "1.0.0",
+  "description": "Remote Desktop Screen Monitoring System - Like AnyDesk",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["remote-desktop", "screen-capture", "monitoring", "anydesk", "screen-sharing"],
+  "author": "Screen Mirror",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2"
+  }
+}

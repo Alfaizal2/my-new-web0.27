@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screen Mirror - Remote Desktop</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-desktop"></i>
+                </div>
+                <span class="logo-text">Screen Mirror</span>
+            </div>
+
+            <!-- My Device ID Section -->
+            <div class="my-device-section">
+                <div class="section-label">
+                    <i class="fas fa-qrcode"></i>
+                    <span>My Device ID</span>
+                </div>
+                <div class="my-device-id" id="my-device-id">
+                    <span class="loading">Loading...</span>
+                </div>
+                <button class="copy-id-btn" id="copy-id-btn" title="Copy ID">
+                    <i class="fas fa-copy"></i>
+                </button>
+                <div class="share-link-section">
+                    <span class="tiny-label">Quick Share Link</span>
+                    <div class="share-url-container">
+                        <span id="share-url">Generating...</span>
+                        <button id="copy-link-btn" title="Copy Share Link">
+                            <i class="fas fa-link"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Connect to Device Section -->
+            <div class="connect-section">
+                <div class="section-label">
+                    <i class="fas fa-link"></i>
+                    <span>Connect to Device</span>
+                </div>
+                <div class="connect-input-group">
+                    <input type="text" id="connect-device-id" placeholder="Enter Device ID (e.g., ABCD-1234-EFGH)"
+                        maxlength="14">
+                    <button class="connect-btn" id="connect-btn">
+                        <i class="fas fa-plug"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Connected Devices -->
+            <div class="devices-panel">
+                <div class="panel-title">
+                    <i class="fas fa-users"></i>
+                    <span>Available Devices</span>
+                    <span class="device-count" id="device-count">0</span>
+                </div>
+                <div class="device-list" id="device-list">
+                    <div class="no-devices">
+                        <i class="fas fa-satellite-dish"></i>
+                        <span>Searching for devices...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Screen Share -->
+            <div class="screen-share-panel">
+                <div class="panel-title">
+                    <i class="fas fa-share-alt"></i>
+                    <span>My Screen</span>
+                </div>
+                <button class="share-btn" id="share-screen-btn">
+                    <i class="fas fa-display"></i>
+                    <span>Share My Screen</span>
+                </button>
+                <button class="stop-share-btn" id="stop-share-btn" style="display: none;">
+                    <i class="fas fa-stop-circle"></i>
+                    <span>Stop Sharing</span>
+                </button>
+                <div class="password-setup" id="password-setup">
+                    <input type="password" id="share-password" placeholder="Access Password (Optional)" maxlength="20">
+                </div>
+                <div class="share-status" id="share-status" style="display: none;">
+                    <span class="live-indicator">
+                        <i class="fas fa-circle"></i> LIVE
+                    </span>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="connection-status">
+                    <div class="status-indicator online"></div>
+                    <span id="connection-text">Connected</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menu-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1>Remote Desktop</h1>
+                </div>
+                <div class="header-right">
+                    <div class="current-connection" id="current-connection" style="display: none;">
+                        <i class="fas fa-eye"></i>
+                        <span>Viewing: <strong id="viewing-device-name">-</strong></span>
+                        <button class="disconnect-view-btn" id="disconnect-view-btn">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="view-selector">
+                        <button class="view-btn active" data-view="fit" title="Fit to Window">
+                            <i class="fas fa-expand-arrows-alt"></i>
+                        </button>
+                        <button class="view-btn" data-view="full" title="Fullscreen">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                        <button class="view-btn" data-view="actual" title="Actual Size">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <button class="action-btn" id="fullscreen-btn" title="Toggle Fullscreen">
+                        <i class="fas fa-fullscreen"></i>
+                    </button>
+                    <button class="action-btn" id="chat-btn" title="Chat">
+                        <i class="fas fa-comments"></i>
+                        <span class="chat-badge" id="chat-badge" style="display: none;">0</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Screen View Area -->
+            <div class="screen-container" id="screen-container">
+                <!-- No Screen Selected -->
+                <div class="no-screen" id="no-screen">
+                    <div class="no-screen-content">
+                        <div class="empty-icon-wrapper">
+                            <i class="fas fa-desktop"></i>
+                            <div class="pulse-ring"></div>
+                        </div>
+                        <h2 id="view-status-main">No Screen Connected</h2>
+                        <p id="view-status-sub">Enter a Device ID in the sidebar to start a secure remote session.</p>
+                        <div class="connection-steps">
+                            <div class="step">
+                                <span class="step-num">1</span>
+                                <span>Get ID</span>
+                            </div>
+                            <div class="step-line"></div>
+                            <div class="step">
+                                <span class="step-num">2</span>
+                                <span>Connect</span>
+                            </div>
+                            <div class="step-line"></div>
+                            <div class="step">
+                                <span class="step-num">3</span>
+                                <span>Control</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Screen Display -->
+                <div class="screen-display" id="screen-display" style="display: none;">
+                    <canvas id="screen-canvas"></canvas>
+                    <div class="screen-overlay" id="screen-overlay">
+                        <div class="screen-info">
+                            <span class="screen-name" id="current-screen-name">Screen</span>
+                            <span class="screen-status">
+                                <i class="fas fa-circle"></i> Live
+                            </span>
+                        </div>
+                        <div class="screen-actions">
+                            <button class="control-btn" id="request-control-btn" title="Request Control">
+                                <i class="fas fa-mouse-pointer"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Remote Control Active -->
+                <div class="remote-control-overlay" id="remote-control-overlay">
+                    <div class="control-indicator">
+                        <i class="fas fa-mouse-pointer"></i>
+                        <span>Remote Control Active</span>
+                        <button id="release-control-btn">Release</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toolbar -->
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <button class="tool-btn" id="tool-mouse" title="Mouse Control">
+                        <i class="fas fa-mouse"></i>
+                    </button>
+                    <button class="tool-btn" id="tool-keyboard" title="Keyboard">
+                        <i class="fas fa-keyboard"></i>
+                    </button>
+                    <div class="tool-separator"></div>
+                    <button class="tool-btn" id="tool-scroll-up" title="Scroll Up">
+                        <i class="fas fa-chevron-up"></i>
+                    </button>
+                    <button class="tool-btn" id="tool-scroll-down" title="Scroll Down">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
+                <div class="toolbar-center">
+                    <div class="quality-selector">
+                        <label>Quality:</label>
+                        <select id="quality-select">
+                            <option value="ultra">Ultra (High Quality)</option>
+                            <option value="high">HD (Smooth)</option>
+                            <option value="medium" selected>Balanced (Standard)</option>
+                            <option value="low">Performance (Fast)</option>
+                            <option value="saver">Power Saver (Low Data)</option>
+                        </select>
+                    </div>
+                    <div class="fps-display">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span id="fps-counter">0 FPS</span>
+                    </div>
+                    <div class="tool-separator"></div>
+                    <button class="tool-btn" id="tool-record" title="Start Recording">
+                        <i class="fas fa-record-vinyl"></i>
+                    </button>
+                    <a id="record-download-link" style="display: none;"></a>
+                </div>
+                <div class="toolbar-right">
+                    <button class="tool-btn" id="tool-screenshot" title="Screenshot">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <button class="tool-btn" id="tool-file-transfer" title="Send File">
+                        <i class="fas fa-file-upload"></i>
+                    </button>
+                    <button class="tool-btn" id="tool-reload" title="Reload">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                    <button class="tool-btn danger" id="tool-disconnect" title="Disconnect">
+                        <i class="fas fa-power-off"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Chat Panel -->
+    <div class="chat-panel" id="chat-panel">
+        <div class="chat-header">
+            <h3><i class="fas fa-comments"></i> Chat</h3>
+            <button class="close-chat" id="close-chat">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-empty">
+                <i class="fas fa-comments"></i>
+                <span>No messages yet</span>
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chat-input" placeholder="Type a message...">
+            <button id="send-chat">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Keyboard Panel -->
+    <div class="keyboard-panel" id="keyboard-panel">
+        <div class="keyboard-header">
+            <h3><i class="fas fa-keyboard"></i> Keyboard Input</h3>
+            <button class="close-keyboard" id="close-keyboard">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="keyboard-content">
+            <input type="text" id="keyboard-input" placeholder="Type here and press Enter..." autocomplete="off">
+            <p class="keyboard-hint">Press Enter to send keystrokes to remote screen</p>
+        </div>
+    </div>
+
+    <!-- Request View Modal -->
+    <div class="modal" id="view-request-modal">
+        <div class="modal-content glass">
+            <div class="modal-icon view">
+                <i class="fas fa-eye"></i>
+            </div>
+            <h3>View Request</h3>
+            <p id="view-request-text">Someone wants to view your screen</p>
+            <div class="modal-actions">
+                <button class="btn-deny" id="reject-view-btn">
+                    <i class="fas fa-times"></i> Reject
+                </button>
+                <button class="btn-accept" id="accept-view-btn">
+                    <i class="fas fa-check"></i> Accept
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Prompt Modal -->
+    <div class="modal" id="password-prompt-modal">
+        <div class="modal-content glass">
+            <div class="modal-icon control">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h3>Protected Screen</h3>
+            <p>Enter the password to access this screen</p>
+            <input type="password" id="prompt-password-input" placeholder="Password" class="modal-input">
+            <div class="modal-actions">
+                <button class="btn-deny"
+                    onclick="document.getElementById('password-prompt-modal').style.display='none'">Cancel</button>
+                <button class="btn-accept" id="submit-password-btn">Connect</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request Control Modal -->
+    <div class="modal" id="control-request-modal">
+        <div class="modal-content">
+            <div class="modal-icon control">
+                <i class="fas fa-mouse-pointer"></i>
+            </div>
+            <h3>Control Request</h3>
+            <p id="control-request-text">Someone wants to control your screen</p>
+            <div class="modal-actions">
+                <button class="btn-deny" id="reject-control-btn">
+                    <i class="fas fa-times"></i> Deny
+                </button>
+                <button class="btn-accept" id="accept-control-btn">
+                    <i class="fas fa-check"></i> Accept
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden File Input for File Transfer -->
+    <input type="file" id="file-input" style="display: none;">
+
+    <!-- Background Canvas -->
+    <canvas id="bg-canvas"
+        style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; opacity: 0.4;"></canvas>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Particle Background effect
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        const pts = [];
+
+        for (let i = 0; i < 50; i++) {
+            pts.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 2 + 1,
+                dx: (Math.random() - 0.5) * 0.5,
+                dy: (Math.random() - 0.5) * 0.5,
+                color: `hsla(${Math.random() * 60 + 190}, 100%, 70%, 0.3)`
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, width, height);
+            pts.forEach(p => {
+                p.x += p.dx;
+                p.y += p.dy;
+                if (p.x < 0 || p.x > width) p.dx *= -1;
+                if (p.y < 0 || p.y > height) p.dy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+
+</html>

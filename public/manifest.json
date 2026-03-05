@@ -1,0 +1,16 @@
+{
+    "name": "Screen Mirror",
+    "short_name": "Mirror",
+    "description": "Premium Screen Mirroring & Remote Desktop",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#020617",
+    "theme_color": "#020617",
+    "icons": [
+        {
+            "src": "https://cdn-icons-png.flaticon.com/512/3593/3593922.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}
